@@ -58,10 +58,10 @@ ui = [
 agentpitwall = "agentpitwall.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/<your-username>/agentpitwall"
-Repository = "https://github.com/<your-username>/agentpitwall"
-Issues = "https://github.com/<your-username>/agentpitwall/issues"
-Documentation = "https://github.com/<your-username>/agentpitwall/tree/main/docs"
+Homepage = "https://github.com/yashwanthreddy28/agentpitwall"
+Repository = "https://github.com/yashwanthreddy28/agentpitwall"
+Issues = "https://github.com/yashwanthreddy28/agentpitwall/issues"
+Documentation = "https://github.com/yashwanthreddy28/agentpitwall/tree/main/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentpitwall"]
