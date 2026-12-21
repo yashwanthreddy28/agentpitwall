@@ -293,5 +293,7 @@ def build_app() -> gr.Blocks:
     return demo
 
 
+demo = build_app()
+
 if __name__ == "__main__":
-    build_app().launch()
+    demo.launch()
