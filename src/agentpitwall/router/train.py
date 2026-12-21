@@ -78,7 +78,10 @@ def _fit_single_model(
             base_pass_rate=round(base_rate, 4),
         )
 
-    base_clf = LogisticRegression(C=1.0, max_iter=500, random_state=seed)
+    try:
+        base_clf = LogisticRegression(alpha=1.0, max_iter=500, random_state=seed)
+    except TypeError:  # scikit-learn < 1.10 has no `alpha`
+        base_clf = LogisticRegression(C=1.0, max_iter=500, random_state=seed)
     min_class_count = int(counts.min())
     if min_class_count >= 3 and n >= 12:
         cv_folds = min(3, min_class_count)

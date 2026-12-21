@@ -1,0 +1,229 @@
+{
+  "simulated": false,
+  "cv_method": "GroupKFold(n_splits=5, group='template_id')",
+  "n_cells": 68,
+  "n_templates": 31,
+  "models": [
+    "command-a-03-2025",
+    "command-r-08-2024",
+    "command-r7b-12-2024"
+  ],
+  "recommended_tau": 0.75,
+  "baselines": {
+    "always_cheapest": {
+      "model": "command-r7b-12-2024",
+      "n": 68,
+      "pass_rate": 0.5147,
+      "ci_low": 0.3983,
+      "ci_high": 0.6295,
+      "avg_shadow_cost_usd": 3.8e-05,
+      "total_shadow_cost_usd": 0.002599,
+      "avg_latency_ms": 2533.01
+    },
+    "always_best": {
+      "model": "command-a-03-2025",
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002911,
+      "total_shadow_cost_usd": 0.197947,
+      "avg_latency_ms": 3116.99
+    },
+    "random": {
+      "model": "uniform_random",
+      "n": 68,
+      "pass_rate": 0.7353,
+      "ci_low": 0.6199,
+      "ci_high": 0.8255,
+      "avg_shadow_cost_usd": 0.000912,
+      "total_shadow_cost_usd": 0.062011,
+      "avg_latency_ms": 6703.0
+    },
+    "oracle": {
+      "model": "oracle_cheapest_pass",
+      "n": 68,
+      "pass_rate": 0.9706,
+      "ci_low": 0.899,
+      "ci_high": 0.9919,
+      "avg_shadow_cost_usd": 0.000835,
+      "total_shadow_cost_usd": 0.056757,
+      "avg_latency_ms": 5280.64
+    }
+  },
+  "tau_curve": [
+    {
+      "tau": 0.4,
+      "n": 68,
+      "pass_rate": 0.6029,
+      "ci_low": 0.4842,
+      "ci_high": 0.7107,
+      "avg_shadow_cost_usd": 0.000103,
+      "total_shadow_cost_usd": 0.007011,
+      "avg_latency_ms": 6379.23
+    },
+    {
+      "tau": 0.5,
+      "n": 68,
+      "pass_rate": 0.6324,
+      "ci_low": 0.5136,
+      "ci_high": 0.737,
+      "avg_shadow_cost_usd": 0.000333,
+      "total_shadow_cost_usd": 0.022617,
+      "avg_latency_ms": 6994.51
+    },
+    {
+      "tau": 0.6,
+      "n": 68,
+      "pass_rate": 0.7059,
+      "ci_low": 0.5889,
+      "ci_high": 0.8008,
+      "avg_shadow_cost_usd": 0.00084,
+      "total_shadow_cost_usd": 0.057097,
+      "avg_latency_ms": 7249.6
+    },
+    {
+      "tau": 0.65,
+      "n": 68,
+      "pass_rate": 0.7647,
+      "ci_low": 0.6514,
+      "ci_high": 0.8497,
+      "avg_shadow_cost_usd": 0.00124,
+      "total_shadow_cost_usd": 0.084338,
+      "avg_latency_ms": 5950.26
+    },
+    {
+      "tau": 0.7,
+      "n": 68,
+      "pass_rate": 0.8529,
+      "ci_low": 0.75,
+      "ci_high": 0.9181,
+      "avg_shadow_cost_usd": 0.001744,
+      "total_shadow_cost_usd": 0.118595,
+      "avg_latency_ms": 4675.33
+    },
+    {
+      "tau": 0.75,
+      "n": 68,
+      "pass_rate": 0.9118,
+      "ci_low": 0.8206,
+      "ci_high": 0.9589,
+      "avg_shadow_cost_usd": 0.002141,
+      "total_shadow_cost_usd": 0.14557,
+      "avg_latency_ms": 4318.0
+    },
+    {
+      "tau": 0.8,
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002645,
+      "total_shadow_cost_usd": 0.179868,
+      "avg_latency_ms": 3344.52
+    },
+    {
+      "tau": 0.85,
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002911,
+      "total_shadow_cost_usd": 0.197947,
+      "avg_latency_ms": 3116.99
+    },
+    {
+      "tau": 0.9,
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002911,
+      "total_shadow_cost_usd": 0.197947,
+      "avg_latency_ms": 3116.99
+    },
+    {
+      "tau": 0.95,
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002911,
+      "total_shadow_cost_usd": 0.197947,
+      "avg_latency_ms": 3116.99
+    }
+  ],
+  "pareto_frontier": [
+    {
+      "tau": 0.4,
+      "n": 68,
+      "pass_rate": 0.6029,
+      "ci_low": 0.4842,
+      "ci_high": 0.7107,
+      "avg_shadow_cost_usd": 0.000103,
+      "total_shadow_cost_usd": 0.007011,
+      "avg_latency_ms": 6379.23
+    },
+    {
+      "tau": 0.5,
+      "n": 68,
+      "pass_rate": 0.6324,
+      "ci_low": 0.5136,
+      "ci_high": 0.737,
+      "avg_shadow_cost_usd": 0.000333,
+      "total_shadow_cost_usd": 0.022617,
+      "avg_latency_ms": 6994.51
+    },
+    {
+      "tau": 0.6,
+      "n": 68,
+      "pass_rate": 0.7059,
+      "ci_low": 0.5889,
+      "ci_high": 0.8008,
+      "avg_shadow_cost_usd": 0.00084,
+      "total_shadow_cost_usd": 0.057097,
+      "avg_latency_ms": 7249.6
+    },
+    {
+      "tau": 0.65,
+      "n": 68,
+      "pass_rate": 0.7647,
+      "ci_low": 0.6514,
+      "ci_high": 0.8497,
+      "avg_shadow_cost_usd": 0.00124,
+      "total_shadow_cost_usd": 0.084338,
+      "avg_latency_ms": 5950.26
+    },
+    {
+      "tau": 0.7,
+      "n": 68,
+      "pass_rate": 0.8529,
+      "ci_low": 0.75,
+      "ci_high": 0.9181,
+      "avg_shadow_cost_usd": 0.001744,
+      "total_shadow_cost_usd": 0.118595,
+      "avg_latency_ms": 4675.33
+    },
+    {
+      "tau": 0.75,
+      "n": 68,
+      "pass_rate": 0.9118,
+      "ci_low": 0.8206,
+      "ci_high": 0.9589,
+      "avg_shadow_cost_usd": 0.002141,
+      "total_shadow_cost_usd": 0.14557,
+      "avg_latency_ms": 4318.0
+    },
+    {
+      "tau": 0.8,
+      "n": 68,
+      "pass_rate": 0.9559,
+      "ci_low": 0.8781,
+      "ci_high": 0.9849,
+      "avg_shadow_cost_usd": 0.002645,
+      "total_shadow_cost_usd": 0.179868,
+      "avg_latency_ms": 3344.52
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgentPitwall Benchmark Report (SIMULATED)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+  .badge { display: inline-block; background: #b45309; color: #fff; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { border: 1px solid #d1d5db; padding: 0.55rem 0.7rem; text-align: left; font-size: 0.92rem; }
+  th { background: #f3f4f6; }
+  .note { background: #f9fafb; border-left: 4px solid #b45309; padding: 0.75rem 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+  <h1>AgentPitwall Benchmark Report <span class="badge">SIMULATED</span></h1>
+  <div class="note">
+    <strong>Run ID:</strong> sim-starter-v01 |
+    <strong>Suite:</strong> starter |
+    <strong>Repeats:</strong> 3<br>
+    <strong>Cost basis:</strong> shadow_price_usd (free-tier endpoints cost $0 actual; see methodology)
+  </div>
+  <h2>Leaderboard</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th><th>Pass Rate (Wilson 95% CI)</th><th>p50 Latency</th><th>p95 Latency</th>
+        <th>Valid JSON</th><th>Shadow Cost</th><th>Cost / Success</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>sim-large</code></td><td>82.3% (n=204, 95% CI [76.5%, 87.0%])</td><td>1886.6 ms</td><td>4155.1 ms</td><td>100.0%</td><td>$0.49824</td><td>$0.00297</td></tr><tr><td><code>sim-medium</code></td><td>77.9% (n=204, 95% CI [71.8%, 83.1%])</td><td>853.8 ms</td><td>1995.4 ms</td><td>100.0%</td><td>$0.07839</td><td>$0.00049</td></tr><tr><td><code>sim-small</code></td><td>59.8% (n=204, 95% CI [52.9%, 66.3%])</td><td>347.9 ms</td><td>1045.7 ms</td><td>100.0%</td><td>$0.02246</td><td>$0.00018</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
