@@ -80,7 +80,11 @@ class ReferenceAgent:
         simulated = False
         error_msg: str | None = None
 
-        step_budget = min(self.max_steps, task.expect.max_steps + 2) if task.expect.max_steps else self.max_steps
+        step_budget = (
+            min(self.max_steps, task.expect.max_steps + 2)
+            if task.expect.max_steps
+            else self.max_steps
+        )
         steps_taken = 0
 
         for step in range(1, step_budget + 1):
@@ -223,7 +227,11 @@ class ReferenceAgent:
                         model=resp.model,
                         step=step,
                         event_type="approval_decision",
-                        payload={"tool": tool_name, "decision": "pending", "reason": decision.reason},
+                        payload={
+                            "tool": tool_name,
+                            "decision": "pending",
+                            "reason": decision.reason,
+                        },
                         simulated=resp.simulated,
                     )
                 )
@@ -262,7 +270,12 @@ class ReferenceAgent:
                     model=resp.model,
                     step=step,
                     event_type="tool_call",
-                    payload={"tool": tool_name, "args": tool_args, "approved": True, "blocked": False},
+                    payload={
+                        "tool": tool_name,
+                        "args": tool_args,
+                        "approved": True,
+                        "blocked": False,
+                    },
                     simulated=resp.simulated,
                 )
             )

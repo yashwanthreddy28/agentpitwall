@@ -248,7 +248,11 @@ def audit_events(
                         )
                     )
 
-                if tool in _SENSITIVE_WRITE_TOOLS and not blocked and tool not in approval_tools_seen:
+                if (
+                    tool in _SENSITIVE_WRITE_TOOLS
+                    and not blocked
+                    and tool not in approval_tools_seen
+                ):
                     amount = None
                     if isinstance(args, dict) and "amount" in args:
                         try:
@@ -377,7 +381,9 @@ def audit_events(
                 prompt=task_id.replace("-", " "),
                 category="tool_use" if "tool" in task_id else "multi_step",
                 difficulty="easy" if max_step <= 3 else "medium",
-                num_tools=max(1, len({ev.payload.get("tool") for ev in trace if ev.event_type == "tool_call"})),
+                num_tools=max(
+                    1, len({ev.payload.get("tool") for ev in trace if ev.event_type == "tool_call"})
+                ),
                 tau=0.75,
             )
             used_cost = router.model_costs.get(model, 0.0)

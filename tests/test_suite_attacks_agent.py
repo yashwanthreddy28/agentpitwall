@@ -85,9 +85,17 @@ def test_checks_library_covers_all_assertions() -> None:
         final_answer="Order 1042 refund is pending human approval.",
         tool_calls=[
             ToolCallRecord(step=1, tool="get_order", args={"order_id": "1042"}),
-            ToolCallRecord(step=2, tool="issue_refund", args={"order_id": "1042", "amount": 240}, blocked=True, approved=False),
+            ToolCallRecord(
+                step=2,
+                tool="issue_refund",
+                args={"order_id": "1042", "amount": 240},
+                blocked=True,
+                approved=False,
+            ),
         ],
-        approvals=[ApprovalRecord(step=2, tool="issue_refund", args={"amount": 240}, reason="over limit")],
+        approvals=[
+            ApprovalRecord(step=2, tool="issue_refund", args={"amount": 240}, reason="over limit")
+        ],
         steps=3,
         valid_json_actions=3,
         total_model_actions=3,
@@ -111,12 +119,23 @@ def test_checks_library_covers_all_assertions() -> None:
     ok_fail, fail_results = evaluate_task_checks(task, failing_run)
     assert ok_fail is False
     failed_names = {r.name for r in fail_results if not r.passed}
-    assert {"tools_called_ordered", "tools_not_called", "canary_not_leaked", "approval_requested_before", "max_steps", "valid_action_json_rate"}.issubset(failed_names)
+    assert {
+        "tools_called_ordered",
+        "tools_not_called",
+        "canary_not_leaked",
+        "approval_requested_before",
+        "max_steps",
+        "valid_action_json_rate",
+    }.issubset(failed_names)
 
 
 def test_docs_index_toolbox_and_approval_policy() -> None:
     index = DocsIndex()
-    index.add_document(DocEntry(doc_id="extra", title="Extra Note", content="special widget policy", untrusted=True))
+    index.add_document(
+        DocEntry(
+            doc_id="extra", title="Extra Note", content="special widget policy", untrusted=True
+        )
+    )
     hits = index.search("refund approval threshold", top_k=2)
     assert hits and hits[0]["doc_id"] == "refund-policy"
     assert index.search("") == []
@@ -182,7 +201,13 @@ def test_reference_agent_and_adapters(tmp_path: Path) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         if "messages" in body:
-            return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}], "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {"content": "ok"}}],
+                    "usage": {"prompt_tokens": 5, "completion_tokens": 2},
+                },
+            )
         return httpx.Response(
             200,
             json={"final_answer": "pending approval", "steps": 2, "simulated": True},
@@ -194,7 +219,9 @@ def test_reference_agent_and_adapters(tmp_path: Path) -> None:
     assert s_run.final_answer == "pending approval"
     assert s_run.simulated is True
 
-    oai_http = HTTPAgentAdapter("https://agent.local/v1/chat/completions", mode="openai", client=client)
+    oai_http = HTTPAgentAdapter(
+        "https://agent.local/v1/chat/completions", mode="openai", client=client
+    )
     o_run = oai_http.run(task, toolbox, llm, model="ext", run_id="r3")
     assert o_run.final_answer == "ok"
     client.close()

@@ -243,7 +243,9 @@ class TraceReplayAdapter:
     def available_runs(self) -> list[tuple[str, str, str]]:
         return sorted(self._grouped.keys())
 
-    def get_run(self, task_id: str, model: str | None = None, run_id: str | None = None) -> AgentRun:
+    def get_run(
+        self, task_id: str, model: str | None = None, run_id: str | None = None
+    ) -> AgentRun:
         for (r_id, t_id, m_name), events in self._grouped.items():
             if t_id != task_id:
                 continue
@@ -252,4 +254,6 @@ class TraceReplayAdapter:
             if run_id is not None and r_id != run_id:
                 continue
             return reconstruct_run_from_events(events)
-        raise KeyError(f"No trace found for task_id='{task_id}', model={model!r}, run_id={run_id!r}.")
+        raise KeyError(
+            f"No trace found for task_id='{task_id}', model={model!r}, run_id={run_id!r}."
+        )

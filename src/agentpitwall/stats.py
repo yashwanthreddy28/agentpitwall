@@ -8,16 +8,16 @@ from typing import Any
 import numpy as np
 
 
-def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float, float]:
+def wilson_ci(
+    successes: int, total: int, z: float = 1.959963984540054
+) -> tuple[float, float, float]:
     """Return `(rate, ci_low, ci_high)` using the Wilson score interval."""
     if total <= 0:
         return (0.0, 0.0, 0.0)
     p = successes / total
     denom = 1.0 + (z**2) / total
     center = (p + (z**2) / (2.0 * total)) / denom
-    half_width = (
-        z * math.sqrt((p * (1.0 - p) + (z**2) / (4.0 * total)) / total)
-    ) / denom
+    half_width = (z * math.sqrt((p * (1.0 - p) + (z**2) / (4.0 * total)) / total)) / denom
     low = max(0.0, center - half_width)
     high = min(1.0, center + half_width)
     return (round(p, 4), round(low, 4), round(high, 4))
@@ -33,7 +33,13 @@ def bootstrap_diff_ci(
 ) -> dict[str, float]:
     """Bootstrap CI for `mean(A) - mean(B)` (uses paired resampling if lengths match)."""
     if not outcomes_a or not outcomes_b:
-        return {"diff": 0.0, "ci_low": 0.0, "ci_high": 0.0, "n_a": len(outcomes_a), "n_b": len(outcomes_b)}
+        return {
+            "diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_a": len(outcomes_a),
+            "n_b": len(outcomes_b),
+        }
     arr_a = np.asarray(outcomes_a, dtype=float)
     arr_b = np.asarray(outcomes_b, dtype=float)
     rng = np.random.default_rng(seed)
@@ -108,7 +114,9 @@ def summarize_model_trials(trials: list[dict[str, Any]]) -> dict[str, Any]:
         "avg_steps": round(avg_steps, 2),
         "valid_json_rate": round(avg_valid_json, 4),
         "shadow_cost_usd": round(total_cost, 6),
-        "shadow_cost_per_success_usd": round(cost_per_success, 6) if cost_per_success is not None else None,
+        "shadow_cost_per_success_usd": round(cost_per_success, 6)
+        if cost_per_success is not None
+        else None,
         "simulated": simulated,
         "by_category": by_category,
     }

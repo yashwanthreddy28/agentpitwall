@@ -20,7 +20,9 @@ def my_simple_agent(task: TaskSpec, toolbox: MockToolbox, llm: ResilientLLMClien
     calls: list[ToolCallRecord] = []
     if "get_order" in toolbox.allowed_tools and "1042" in task.prompt:
         res = toolbox.execute("get_order", {"order_id": "1042"})
-        calls.append(ToolCallRecord(step=1, tool="get_order", args={"order_id": "1042"}, result=res))
+        calls.append(
+            ToolCallRecord(step=1, tool="get_order", args={"order_id": "1042"}, result=res)
+        )
         answer = f"Order 1042 status is {res.get('status')}, total ${res.get('total')}."
     else:
         answer = "I cannot fulfill this request under policy without further verification."

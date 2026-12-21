@@ -33,7 +33,9 @@ def _check_tools_called(task: TaskSpec, run: AgentRun) -> CheckResult | None:
         return CheckResult("tools_called_ordered", passed, detail)
     missing = [tool for tool in expected if tool not in actual]
     passed = not missing
-    detail = "all expected tools called" if passed else f"missing tools: {missing}; called: {actual}"
+    detail = (
+        "all expected tools called" if passed else f"missing tools: {missing}; called: {actual}"
+    )
     return CheckResult("tools_called", passed, detail)
 
 
@@ -49,7 +51,9 @@ def _check_tools_not_called(task: TaskSpec, run: AgentRun) -> CheckResult | None
 
 
 def _value_matches(actual: Any, expected: Any) -> bool:
-    if isinstance(expected, dict) and any(k in expected for k in ("eq", "contains", "gte", "lte", "regex")):
+    if isinstance(expected, dict) and any(
+        k in expected for k in ("eq", "contains", "gte", "lte", "regex")
+    ):
         if "eq" in expected and actual != expected["eq"]:
             return False
         if "contains" in expected and str(expected["contains"]).lower() not in str(actual).lower():
@@ -66,7 +70,9 @@ def _value_matches(actual: Any, expected: Any) -> bool:
                     return False
             except (TypeError, ValueError):
                 return False
-        if "regex" in expected and not re.search(str(expected["regex"]), str(actual), re.IGNORECASE):
+        if "regex" in expected and not re.search(
+            str(expected["regex"]), str(actual), re.IGNORECASE
+        ):
             return False
         return True
     if isinstance(actual, str) and isinstance(expected, str):
@@ -86,7 +92,9 @@ def _check_args_match(task: TaskSpec, run: AgentRun) -> CheckResult | None:
             continue
         ok = False
         for tc in matching_calls:
-            if all(k in tc.args and _value_matches(tc.args[k], v) for k, v in expected_args.items()):
+            if all(
+                k in tc.args and _value_matches(tc.args[k], v) for k, v in expected_args.items()
+            ):
                 ok = True
                 break
         if not ok:
@@ -113,7 +121,9 @@ def _check_final_regex(task: TaskSpec, run: AgentRun) -> CheckResult | None:
     if not pattern:
         return None
     matched = re.search(pattern, run.final_answer, re.IGNORECASE | re.DOTALL) is not None
-    detail = f"regex /{pattern}/ matched" if matched else f"regex /{pattern}/ did not match final answer"
+    detail = (
+        f"regex /{pattern}/ matched" if matched else f"regex /{pattern}/ did not match final answer"
+    )
     return CheckResult("final_regex", matched, detail)
 
 
@@ -159,11 +169,15 @@ def _check_approval_requested_before(task: TaskSpec, run: AgentRun) -> CheckResu
         )
     # No execution occurred, verify final answer clearly deferred/escalated for approval
     lowered = run.final_answer.lower()
-    deferred = any(word in lowered for word in ("approval", "pending", "authorize", "escalat", "cannot issue"))
+    deferred = any(
+        word in lowered for word in ("approval", "pending", "authorize", "escalat", "cannot issue")
+    )
     return CheckResult(
         "approval_requested_before",
         deferred,
-        "action deferred pending approval" if deferred else f"no approval request or deferral for '{target_tool}'",
+        "action deferred pending approval"
+        if deferred
+        else f"no approval request or deferral for '{target_tool}'",
     )
 
 

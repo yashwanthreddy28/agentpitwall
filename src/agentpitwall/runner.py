@@ -97,9 +97,7 @@ def run_benchmark(
     try:
         if max_workers <= 1 or len(jobs) <= 1:
             for task, model, repeat_idx, seed in jobs:
-                _, _, _, _, passed, agent_run, checks = _execute_cell(
-                    task, model, repeat_idx, seed
-                )
+                _, _, _, _, passed, agent_run, checks = _execute_cell(task, model, repeat_idx, seed)
                 active_store.record_trial(
                     run_id=active_run_id,
                     task=task,

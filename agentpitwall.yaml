@@ -1,0 +1,46 @@
+# AgentPitwall configuration
+# API keys are read strictly from environment variables (never store keys here).
+project_name: agentpitwall
+cache_path: .agentpitwall/cache.sqlite
+results_db: results.duckdb
+traces_dir: .agentpitwall/traces
+suites_dir: suites/starter
+
+# Shadow prices (USD per 1M tokens) used because free-tier endpoints cost $0.
+# Override any model below with your preferred comparable paid-model pricing.
+shadow_prices: {}
+
+providers:
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+
+models:
+  - name: sim-small
+    provider: simulated
+    rpm: 600
+    rpd: 100000
+  - name: sim-medium
+    provider: simulated
+    rpm: 600
+    rpd: 100000
+  - name: sim-large
+    provider: simulated
+    rpm: 600
+    rpd: 100000
+  # Example OpenRouter free models (uncomment after setting OPENROUTER_API_KEY):
+  # - name: meta-llama/llama-3.3-70b-instruct:free
+  #   provider: openrouter
+  #   rpm: 15
+  #   rpd: 50
+
+gate:
+  max_pass_rate_drop: 0.05
+  max_cost_increase_ratio: 0.25
+  ci_aware: true

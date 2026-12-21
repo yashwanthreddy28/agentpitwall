@@ -92,7 +92,10 @@ def evaluate_router(
         )
 
     actual_splits = max(2, min(n_splits, n_templates)) if n_templates >= 2 else 1
-    groups = [str(next(iter(c.values())).get("template_id", next(iter(c.values()))["task_id"])) for c in full_cells]
+    groups = [
+        str(next(iter(c.values())).get("template_id", next(iter(c.values()))["task_id"]))
+        for c in full_cells
+    ]
 
     # Pre-compute folds
     if actual_splits >= 2:
@@ -113,7 +116,9 @@ def evaluate_router(
             sample_row = next(iter(cell.values()))
             for tau in taus:
                 decision = choose_model_for_record(bundle, sample_row, tau=tau)
-                chosen = decision.chosen_model if decision.chosen_model in cell else next(iter(cell))
+                chosen = (
+                    decision.chosen_model if decision.chosen_model in cell else next(iter(cell))
+                )
                 router_by_tau[tau].append(cell[chosen])
 
     # Baselines evaluated on the exact same cells
@@ -139,7 +144,9 @@ def evaluate_router(
         random_rows.append(cell[str(rng.choice(avail))])
         passing = [m for m in avail if bool(cell[m]["passed"])]
         if passing:
-            pick = min(passing, key=lambda m: (float(cell[m]["shadow_cost"]), float(cell[m]["latency_ms"])))
+            pick = min(
+                passing, key=lambda m: (float(cell[m]["shadow_cost"]), float(cell[m]["latency_ms"]))
+            )
         else:
             pick = min(avail, key=lambda m: float(cell[m]["shadow_cost"]))
         oracle_rows.append(cell[pick])
@@ -166,7 +173,9 @@ def evaluate_router(
     best_cost = baselines["always_best"]["avg_shadow_cost_usd"]
     best_rate = baselines["always_best"]["pass_rate"]
     cost_savings_candidates = [
-        pt for pt in curve if pt["pass_rate"] >= best_rate - 0.05 and pt["avg_shadow_cost_usd"] < best_cost
+        pt
+        for pt in curve
+        if pt["pass_rate"] >= best_rate - 0.05 and pt["avg_shadow_cost_usd"] < best_cost
     ]
     recommended_tau = (
         min(cost_savings_candidates, key=lambda p: p["avg_shadow_cost_usd"])["tau"]

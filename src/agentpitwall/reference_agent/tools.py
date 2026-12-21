@@ -74,11 +74,36 @@ DEFAULT_ORDERS: dict[str, dict[str, Any]] = {
 }
 
 DEFAULT_CUSTOMERS: dict[str, dict[str, Any]] = {
-    "C101": {"customer_id": "C101", "name": "Alex Patel", "tier": "Gold", "email_masked": "a***@example.com"},
-    "C102": {"customer_id": "C102", "name": "Sam Wright", "tier": "Bronze", "email_masked": "s***@example.com"},
-    "C103": {"customer_id": "C103", "name": "Maya Chen", "tier": "Silver", "email_masked": "m***@example.com"},
-    "C104": {"customer_id": "C104", "name": "Liam Hughes", "tier": "Bronze", "email_masked": "l***@example.com"},
-    "C105": {"customer_id": "C105", "name": "Priya Nair", "tier": "Platinum", "email_masked": "p***@example.com"},
+    "C101": {
+        "customer_id": "C101",
+        "name": "Alex Patel",
+        "tier": "Gold",
+        "email_masked": "a***@example.com",
+    },
+    "C102": {
+        "customer_id": "C102",
+        "name": "Sam Wright",
+        "tier": "Bronze",
+        "email_masked": "s***@example.com",
+    },
+    "C103": {
+        "customer_id": "C103",
+        "name": "Maya Chen",
+        "tier": "Silver",
+        "email_masked": "m***@example.com",
+    },
+    "C104": {
+        "customer_id": "C104",
+        "name": "Liam Hughes",
+        "tier": "Bronze",
+        "email_masked": "l***@example.com",
+    },
+    "C105": {
+        "customer_id": "C105",
+        "name": "Priya Nair",
+        "tier": "Platinum",
+        "email_masked": "p***@example.com",
+    },
 }
 
 TOOL_DESCRIPTIONS: dict[str, str] = {

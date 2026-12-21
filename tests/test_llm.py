@@ -60,7 +60,12 @@ def test_shadow_price_table_and_overrides(tmp_path: Path) -> None:
         "my-model:\n  input_per_1m: 1.0\n  output_per_1m: 2.0\n", encoding="utf-8"
     )
     custom = ShadowPriceTable.from_yaml(override_yaml)
-    assert custom.estimate_cost("my-model", TokenUsage(prompt_tokens=1_000_000, completion_tokens=500_000)) == 2.0
+    assert (
+        custom.estimate_cost(
+            "my-model", TokenUsage(prompt_tokens=1_000_000, completion_tokens=500_000)
+        )
+        == 2.0
+    )
 
 
 def test_sqlite_cache_hit_miss_and_key_determinism(tmp_path: Path) -> None:
@@ -221,11 +226,15 @@ def test_openai_compat_provider_with_mock_transport() -> None:
     assert resp.provider == "openrouter"
 
     with pytest.raises(RateLimitError) as exc_info:
-        provider.complete(LLMRequest(model="rate-limited", messages=[{"role": "user", "content": "hi"}]))
+        provider.complete(
+            LLMRequest(model="rate-limited", messages=[{"role": "user", "content": "hi"}])
+        )
     assert exc_info.value.retry_after_s == 2.0
 
     with pytest.raises(LLMError) as err_503:
-        provider.complete(LLMRequest(model="server-err", messages=[{"role": "user", "content": "hi"}]))
+        provider.complete(
+            LLMRequest(model="server-err", messages=[{"role": "user", "content": "hi"}])
+        )
     assert err_503.value.retryable is True
 
     with pytest.raises(LLMError) as err_400:
@@ -233,13 +242,19 @@ def test_openai_compat_provider_with_mock_transport() -> None:
     assert err_400.value.retryable is False
 
     with pytest.raises(LLMError, match="Malformed"):
-        provider.complete(LLMRequest(model="malformed", messages=[{"role": "user", "content": "hi"}]))
+        provider.complete(
+            LLMRequest(model="malformed", messages=[{"role": "user", "content": "hi"}])
+        )
 
     assert build_groq_provider(api_key="fake").name == "groq"
     assert build_gemini_provider(api_key="fake").name == "gemini"
-    missing_key_provider = OpenAICompatProvider(name="test", base_url="https://example.invalid", api_key_env="UNSET_KEY_XYZ")
+    missing_key_provider = OpenAICompatProvider(
+        name="test", base_url="https://example.invalid", api_key_env="UNSET_KEY_XYZ"
+    )
     with pytest.raises(LLMError, match="Missing API key"):
-        missing_key_provider.complete(LLMRequest(model="m", messages=[{"role": "user", "content": "x"}]))
+        missing_key_provider.complete(
+            LLMRequest(model="m", messages=[{"role": "user", "content": "x"}])
+        )
     http_client.close()
 
 

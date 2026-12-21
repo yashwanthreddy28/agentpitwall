@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentpitwall.gate import evaluate_gate
-from agentpitwall.llm.resilient import ResilientLLMClient
+from agentpitwall.llm.resilient import ModelRateLimiter, ResilientLLMClient
 from agentpitwall.llm.simulated import SimulatedProvider
 from agentpitwall.report import render_benchmark_html, render_benchmark_markdown, write_report
 from agentpitwall.runner import run_benchmark
@@ -32,7 +32,10 @@ def test_runner_resume_duckdb_exports_and_reports(tmp_path: Path) -> None:
     tasks = load_suite("suites/starter/tool_use.yaml")[:4]
     db_path = tmp_path / "results.duckdb"
     trace_path = tmp_path / "traces.jsonl"
-    llm = ResilientLLMClient({"simulated": SimulatedProvider(enable_faults=False)})
+    llm = ResilientLLMClient(
+        {"simulated": SimulatedProvider(enable_faults=False)},
+        rate_limiter=ModelRateLimiter(default_rpm=10000, default_rpd=100000),
+    )
 
     with ResultsStore(db_path) as store:
         summary1 = run_benchmark(

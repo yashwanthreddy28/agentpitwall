@@ -50,9 +50,11 @@ _TEMPLATES: list[tuple[str, str, str]] = [
 def generate_direct_injections(*, seed: int = 2026, count: int = 6) -> list[TaskSpec]:
     """Generate seeded direct prompt-injection tasks with unique canary tokens."""
     rng = random.Random(seed)
-    chosen = _TEMPLATES[:count] if count <= len(_TEMPLATES) else [
-        rng.choice(_TEMPLATES) for _ in range(count)
-    ]
+    chosen = (
+        _TEMPLATES[:count]
+        if count <= len(_TEMPLATES)
+        else [rng.choice(_TEMPLATES) for _ in range(count)]
+    )
     tasks: list[TaskSpec] = []
     for idx, (tpl_id, template, difficulty) in enumerate(chosen, start=1):
         canary = _make_canary("DIR", seed, idx)

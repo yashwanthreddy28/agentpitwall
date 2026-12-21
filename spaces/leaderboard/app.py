@@ -126,7 +126,13 @@ def load_leaderboard_views() -> tuple[str, pd.DataFrame, pd.DataFrame, Any]:
         ax.set_title(f"Overall Benchmark Pass Rate{title_suffix}")
         ax.grid(axis="y", linestyle="--", alpha=0.4)
         for bar, r in zip(bars, rates, strict=True):
-            ax.text(bar.get_x() + bar.get_width() / 2, min(100, r + 4), f"{r:.1f}%", ha="center", fontsize=9)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                min(100, r + 4),
+                f"{r:.1f}%",
+                ha="center",
+                fontsize=9,
+            )
     fig.tight_layout()
     return banner, overall_df, category_df, fig
 
@@ -179,9 +185,16 @@ def load_router_view() -> tuple[str, pd.DataFrame, Any]:
         rates = [p["pass_rate"] * 100 for p in curve]
         ax.plot(costs, rates, "-o", color="#0284c7", label="Router across τ")
         for p, cx, ry in zip(curve, costs, rates, strict=True):
-            ax.annotate(f"τ={p['tau']:.2f}", (cx, ry), textcoords="offset points", xytext=(4, 4), fontsize=7)
+            ax.annotate(
+                f"τ={p['tau']:.2f}", (cx, ry), textcoords="offset points", xytext=(4, 4), fontsize=7
+            )
     for bname, b in data.get("baselines", {}).items():
-        color = {"always_cheapest": "#ca8a04", "always_best": "#15803d", "random": "#6b7280", "oracle": "#9333ea"}.get(bname, "#374151")
+        color = {
+            "always_cheapest": "#ca8a04",
+            "always_best": "#15803d",
+            "random": "#6b7280",
+            "oracle": "#9333ea",
+        }.get(bname, "#374151")
         ax.scatter(
             [b["avg_shadow_cost_usd"] * 1000],
             [b["pass_rate"] * 100],
@@ -257,7 +270,9 @@ def build_app() -> gr.Blocks:
                 gr.Dataframe(value=router_df, label="Policy Comparison", interactive=False)
 
             with gr.Tab("Audit"):
-                gr.Markdown("Upload any AgentPitwall JSONL trace file to inspect reliability, injection, and approval findings.")
+                gr.Markdown(
+                    "Upload any AgentPitwall JSONL trace file to inspect reliability, injection, and approval findings."
+                )
                 trace_input = gr.File(label="Trace JSONL file", file_types=[".jsonl", ".json"])
                 audit_btn = gr.Button("Run Audit", variant="primary")
                 audit_out = gr.Markdown()

@@ -32,7 +32,9 @@ class CacheStats:
         return self.hits / self.total
 
 
-def build_cache_key(provider: str, request: LLMRequest, extra_params: dict[str, Any] | None = None) -> str:
+def build_cache_key(
+    provider: str, request: LLMRequest, extra_params: dict[str, Any] | None = None
+) -> str:
     """Return a deterministic SHA-256 key for `(provider, model, messages, params)`."""
     payload = {
         "provider": provider,

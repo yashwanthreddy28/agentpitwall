@@ -94,9 +94,7 @@ def _build_llm_client(
         if provider_name not in providers:
             p_cfg = cfg.providers.get(provider_name) or DEFAULT_PROVIDERS.get(provider_name)
             if p_cfg is None:
-                raise typer.BadParameter(
-                    f"Unknown provider '{provider_name}' for model '{model}'."
-                )
+                raise typer.BadParameter(f"Unknown provider '{provider_name}' for model '{model}'.")
             providers[provider_name] = OpenAICompatProvider(
                 name=p_cfg.name,
                 base_url=p_cfg.base_url,
@@ -143,7 +141,9 @@ def init(
 ) -> None:
     """Write a starter `agentpitwall.yaml` configuration file."""
     if config_path.exists() and not force:
-        console.print(f"[yellow]Config already exists at {config_path}. Use --force to overwrite.[/yellow]")
+        console.print(
+            f"[yellow]Config already exists at {config_path}. Use --force to overwrite.[/yellow]"
+        )
         raise typer.Exit(code=1)
     written = write_default_config(config_path)
     console.print(f"[green]Created starter config:[/green] {written}")
@@ -186,7 +186,9 @@ def run(
                 injected_docs=task.injected_docs,
                 injected_order_note=task.injected_order_note,
             )
-            result = agent.run(task, toolbox, client, model=model, run_id="cli-run", use_cache=not no_cache)
+            result = agent.run(
+                task, toolbox, client, model=model, run_id="cli-run", use_cache=not no_cache
+            )
             ok, checks = evaluate_task_checks(task, result)
             if ok:
                 passed_count += 1
@@ -428,11 +430,15 @@ def report(
 def gate(
     current: Annotated[Path, typer.Option("--current", help="Current summary JSON path.")],
     baseline: Annotated[Path, typer.Option("--baseline", help="Committed baseline JSON path.")],
-    max_drop: Annotated[float, typer.Option("--max-drop", help="Max allowed pass-rate drop (0-1).")] = 0.05,
+    max_drop: Annotated[
+        float, typer.Option("--max-drop", help="Max allowed pass-rate drop (0-1).")
+    ] = 0.05,
     max_cost_increase: Annotated[
         float, typer.Option("--max-cost-increase", help="Max allowed cost increase ratio.")
     ] = 0.25,
-    strict_ci: Annotated[bool, typer.Option("--strict-ci", help="Ignore CI overlap when failing.")] = False,
+    strict_ci: Annotated[
+        bool, typer.Option("--strict-ci", help="Ignore CI overlap when failing.")
+    ] = False,
     markdown_out: Annotated[Path | None, typer.Option("--markdown-out")] = None,
 ) -> None:
     """Compare benchmark results against a baseline and exit non-zero on regression."""

@@ -49,10 +49,7 @@ def choose_model_for_record(
     *,
     tau: float = 0.75,
 ) -> RoutingDecision:
-    prob_map = {
-        name: round(float(arr[0]), 4)
-        for name, arr in bundle.predict_all([record]).items()
-    }
+    prob_map = {name: round(float(arr[0]), 4) for name, arr in bundle.predict_all([record]).items()}
     ordered_by_cost = sorted(
         bundle.predictors.keys(),
         key=lambda m: (bundle.model_costs.get(m, 0.0), bundle.model_latencies.get(m, 0.0), m),
@@ -76,7 +73,8 @@ def choose_model_for_record(
 
     # Cascade escalation: start at chosen, escalate to stronger/pricier alternatives
     stronger = [
-        m for m in ordered_by_cost
+        m
+        for m in ordered_by_cost
         if m != chosen and bundle.model_costs.get(m, 0.0) >= bundle.model_costs.get(chosen, 0.0)
     ]
     stronger.sort(key=lambda m: (-prob_map[m], bundle.model_costs.get(m, 0.0)))

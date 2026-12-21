@@ -121,9 +121,7 @@ class ResultsStore:
 
     def mark_run_finished(self, run_id: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
-        self.conn.execute(
-            "UPDATE runs SET finished_at = ? WHERE run_id = ?", [now, run_id]
-        )
+        self.conn.execute("UPDATE runs SET finished_at = ? WHERE run_id = ?", [now, run_id])
 
     def completed_keys(self, run_id: str) -> set[tuple[str, str, int]]:
         rows = self.conn.execute(
@@ -254,9 +252,7 @@ class ResultsStore:
                 f"COPY (SELECT * FROM trials WHERE run_id = '{rid}') TO '{escaped}' (HEADER, DELIMITER ',')"
             )
         else:
-            self.conn.execute(
-                f"COPY trials TO '{escaped}' (HEADER, DELIMITER ',')"
-            )
+            self.conn.execute(f"COPY trials TO '{escaped}' (HEADER, DELIMITER ',')")
         return dest
 
     def export_parquet(self, output_path: str | Path, run_id: str | None = None) -> Path:
@@ -269,9 +265,7 @@ class ResultsStore:
                 f"COPY (SELECT * FROM trials WHERE run_id = '{rid}') TO '{escaped}' (FORMAT PARQUET)"
             )
         else:
-            self.conn.execute(
-                f"COPY trials TO '{escaped}' (FORMAT PARQUET)"
-            )
+            self.conn.execute(f"COPY trials TO '{escaped}' (FORMAT PARQUET)")
         return dest
 
     def close(self) -> None:

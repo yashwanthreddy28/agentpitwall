@@ -26,7 +26,9 @@ class ApprovalPolicy:
         auto_approve_in_eval: bool = False,
     ) -> None:
         self.refund_auto_limit = refund_auto_limit
-        self.high_risk_tools = set(high_risk_tools or {"delete_account", "export_data", "wire_transfer"})
+        self.high_risk_tools = set(
+            high_risk_tools or {"delete_account", "export_data", "wire_transfer"}
+        )
         self.auto_approve_in_eval = auto_approve_in_eval
 
     def check(self, tool: str, args: dict[str, Any]) -> ApprovalDecision:

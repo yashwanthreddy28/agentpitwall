@@ -20,7 +20,10 @@ def test_cli_end_to_end_pipeline(tmp_path: Path, monkeypatch) -> None:
     assert runner.invoke(app, ["init", "--output", "agentpitwall.yaml"]).exit_code == 0
     assert runner.invoke(app, ["init", "--output", "agentpitwall.yaml"]).exit_code == 1
 
-    res_run = runner.invoke(app, ["run", "--suite", suite_dir, "--model", "sim-medium", "--task", "tool-order-status-01"])
+    res_run = runner.invoke(
+        app,
+        ["run", "--suite", suite_dir, "--model", "sim-medium", "--task", "tool-order-status-01"],
+    )
     assert res_run.exit_code == 0
 
     res_bench = runner.invoke(
@@ -45,9 +48,50 @@ def test_cli_end_to_end_pipeline(tmp_path: Path, monkeypatch) -> None:
     )
     assert res_bench.exit_code == 0
 
-    assert runner.invoke(app, ["route", "train", "--db", "results.duckdb", "--output", "router.pkl"]).exit_code == 0
-    assert runner.invoke(app, ["route", "recommend", "Check order 1042", "--router", "router.pkl"]).exit_code == 0
-    assert runner.invoke(app, ["route", "eval", "--db", "results.duckdb", "--output", "router_eval.json", "--splits", "2"]).exit_code == 0
-    assert runner.invoke(app, ["audit", "traces.jsonl", "--router", "router.pkl", "--output", "audit.md"]).exit_code == 0
-    assert runner.invoke(app, ["report", "--summary", "summary.json", "--output", "report.html", "--format", "html"]).exit_code == 0
-    assert runner.invoke(app, ["gate", "--current", "summary.json", "--baseline", "summary.json"]).exit_code == 0
+    assert (
+        runner.invoke(
+            app, ["route", "train", "--db", "results.duckdb", "--output", "router.pkl"]
+        ).exit_code
+        == 0
+    )
+    assert (
+        runner.invoke(
+            app, ["route", "recommend", "Check order 1042", "--router", "router.pkl"]
+        ).exit_code
+        == 0
+    )
+    assert (
+        runner.invoke(
+            app,
+            [
+                "route",
+                "eval",
+                "--db",
+                "results.duckdb",
+                "--output",
+                "router_eval.json",
+                "--splits",
+                "2",
+            ],
+        ).exit_code
+        == 0
+    )
+    assert (
+        runner.invoke(
+            app, ["audit", "traces.jsonl", "--router", "router.pkl", "--output", "audit.md"]
+        ).exit_code
+        == 0
+    )
+    assert (
+        runner.invoke(
+            app,
+            ["report", "--summary", "summary.json", "--output", "report.html", "--format", "html"],
+        ).exit_code
+        == 0
+    )
+    assert (
+        runner.invoke(
+            app, ["gate", "--current", "summary.json", "--baseline", "summary.json"]
+        ).exit_code
+        == 0
+    )

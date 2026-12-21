@@ -95,9 +95,7 @@ class TraceEvent(BaseModel):
     latency_ms: float = Field(default=0.0, ge=0.0)
     shadow_cost: float = Field(default=0.0, ge=0.0)
     simulated: bool = False
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     def redacted(self) -> TraceEvent:
         """Return a copy with secrets redacted in `payload`."""
@@ -153,7 +151,9 @@ def iter_traces(path: str | Path) -> Iterator[TraceEvent]:
             yield TraceEvent.model_validate(data).redacted()
 
 
-def group_traces_by_run_task(events: Iterable[TraceEvent]) -> dict[tuple[str, str, str], list[TraceEvent]]:
+def group_traces_by_run_task(
+    events: Iterable[TraceEvent],
+) -> dict[tuple[str, str, str], list[TraceEvent]]:
     """Group events by `(run_id, task_id, model)` preserving step order."""
     grouped: dict[tuple[str, str, str], list[TraceEvent]] = {}
     for event in events:

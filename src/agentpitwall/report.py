@@ -12,7 +12,11 @@ from agentpitwall.stats import format_rate_with_ci
 def render_benchmark_markdown(summary: dict[str, Any]) -> str:
     """Render a benchmark summary JSON as a clean GitHub-flavored Markdown report."""
     simulated = bool(summary.get("simulated", False))
-    badge = "**[SIMULATED]** — Generated offline with `SimulatedProvider`; NOT real model results." if simulated else "**[REAL]** — Executed against live model endpoints."
+    badge = (
+        "**[SIMULATED]** — Generated offline with `SimulatedProvider`; NOT real model results."
+        if simulated
+        else "**[REAL]** — Executed against live model endpoints."
+    )
 
     lines = [
         "# AgentPitwall Benchmark Report",
