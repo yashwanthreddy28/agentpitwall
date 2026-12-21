@@ -1,12 +1,14 @@
 # AgentPitwall
 
+**Live demo:** https://huggingface.co/spaces/yashwanth03/agentpitwall-leaderboard
+
 **Your agents' pit wall: telemetry, strategy and tests in one place.**
 
 [![CI](https://github.com/yashwanthreddy28/agentpitwall/actions/workflows/ci.yml/badge.svg)](https://github.com/yashwanthreddy28/agentpitwall/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/agentpitwall.svg)](https://pypi.org/project/agentpitwall/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Live Space](https://img.shields.io/badge/🤗%20Space-Leaderboard-yellow.svg)](https://huggingface.co/spaces/yashwanthreddy28/agentpitwall-leaderboard)
+[![Live Space](https://img.shields.io/badge/Hugging%20Face-Space-yellow.svg)](https://huggingface.co/spaces/yashwanth03/agentpitwall-leaderboard)
 
 AgentPitwall is a free-first, open-source Python toolkit to **evaluate, route, and audit LLM agents** end to end, with no paid services required. It works with any OpenAI-compatible endpoint (Cohere, Google AI Studio, Groq, OpenRouter, Mistral) and ships an offline `SimulatedProvider` for tests and demos. Built on DuckDB, SQLite caching, scikit-learn, Typer, and Gradio.
 
