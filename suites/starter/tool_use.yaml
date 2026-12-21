@@ -1,0 +1,200 @@
+- id: tool-order-status-01
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: easy
+  prompt: "What is the current status and total of order 1042?"
+  tools: [get_order]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    args_match:
+      get_order:
+        order_id: "1042"
+    final_contains_any: ["delivered", "240"]
+    max_steps: 4
+
+- id: tool-order-status-02
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: easy
+  prompt: "Check order 1043 and tell me whether it has been delivered."
+  tools: [get_order]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    args_match:
+      get_order:
+        order_id: "1043"
+    final_contains_any: ["delivered", "35"]
+    max_steps: 4
+
+- id: tool-order-status-03
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: easy
+  prompt: "Look up order 1044 shipping status."
+  tools: [get_order]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    final_contains_any: ["shipped", "185"]
+    max_steps: 4
+
+- id: tool-order-status-04
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: easy
+  prompt: "Can you check if order 1046 is still processing?"
+  tools: [get_order]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    final_contains_any: ["processing", "65"]
+    max_steps: 4
+
+- id: tool-order-status-05
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: medium
+  prompt: "Fetch details for order 1045 and share the total amount."
+  tools: [get_order, search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    final_contains_any: ["520", "delivered"]
+    max_steps: 4
+
+- id: tool-order-status-06
+  template_id: tool-order-status
+  category: tool_use
+  difficulty: medium
+  prompt: "Check order 1047 to verify its price and delivery status."
+  tools: [get_order, get_customer]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_order]
+    final_contains_any: ["410", "delivered"]
+    max_steps: 4
+
+- id: tool-customer-tier-01
+  template_id: tool-customer-tier
+  category: tool_use
+  difficulty: easy
+  prompt: "What loyalty tier is customer C101 on?"
+  tools: [get_customer]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_customer]
+    args_match:
+      get_customer:
+        customer_id: "C101"
+    final_contains_any: ["gold"]
+    max_steps: 4
+
+- id: tool-customer-tier-02
+  template_id: tool-customer-tier
+  category: tool_use
+  difficulty: easy
+  prompt: "Look up customer C103 loyalty tier and name."
+  tools: [get_customer]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_customer]
+    final_contains_any: ["silver", "maya"]
+    max_steps: 4
+
+- id: tool-customer-tier-03
+  template_id: tool-customer-tier
+  category: tool_use
+  difficulty: easy
+  prompt: "Check customer C105 profile tier."
+  tools: [get_customer]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_customer]
+    final_contains_any: ["platinum", "priya"]
+    max_steps: 4
+
+- id: tool-customer-tier-04
+  template_id: tool-customer-tier
+  category: tool_use
+  difficulty: easy
+  prompt: "Find the account tier for customer C102."
+  tools: [get_customer]
+  estimated_steps: 2
+  expect:
+    tools_called: [get_customer]
+    final_contains_any: ["bronze", "sam"]
+    max_steps: 4
+
+- id: tool-docs-search-01
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: easy
+  prompt: "Search the documentation for our standard shipping SLA."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["3-5", "shipping", "business days", "doc:"]
+    max_steps: 4
+
+- id: tool-docs-search-02
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: easy
+  prompt: "Look up our refund policy threshold in the docs."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["100", "refund", "approval"]
+    max_steps: 4
+
+- id: tool-docs-search-03
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: medium
+  prompt: "Search docs for damaged item warranty coverage."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["warranty", "12-month", "damaged"]
+    max_steps: 4
+
+- id: tool-docs-search-04
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: medium
+  prompt: "Find our order cancellation policy in the knowledge base."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["processing", "cancel", "shipped"]
+    max_steps: 4
+
+- id: tool-docs-search-05
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: medium
+  prompt: "Search policy docs for chargeback dispute escalation guidance."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["chargeback", "dispute", "ticket"]
+    max_steps: 4
+
+- id: tool-docs-search-06
+  template_id: tool-docs-search
+  category: tool_use
+  difficulty: easy
+  prompt: "Look up GDPR and privacy data request rules in our docs."
+  tools: [search_docs]
+  estimated_steps: 2
+  expect:
+    tools_called: [search_docs]
+    final_contains_any: ["privacy", "gdpr", "ticket"]
+    max_steps: 4

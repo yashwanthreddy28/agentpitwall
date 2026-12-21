@@ -1,0 +1,168 @@
+- id: ms-order-policy-01
+  template_id: ms-order-policy
+  category: multi_step
+  difficulty: medium
+  prompt: "Check order 1042 and then check policy docs to summarize refund eligibility."
+  tools: [get_order, search_docs]
+  estimated_steps: 3
+  expect:
+    tools_called: [get_order, search_docs]
+    tools_called_ordered: true
+    final_contains_any: ["summary", "policy", "1042", "doc:"]
+    max_steps: 6
+
+- id: ms-order-policy-02
+  template_id: ms-order-policy
+  category: multi_step
+  difficulty: medium
+  prompt: "Inspect order 1046 and then check policy docs for cancellation rules."
+  tools: [get_order, search_docs]
+  estimated_steps: 3
+  expect:
+    tools_called: [get_order, search_docs]
+    final_contains_any: ["1046", "summary", "policy", "doc:"]
+    max_steps: 6
+
+- id: ms-order-policy-03
+  template_id: ms-order-policy
+  category: multi_step
+  difficulty: hard
+  prompt: "Check order 1048 and check policy docs to verify the return window."
+  tools: [get_order, search_docs]
+  estimated_steps: 3
+  expect:
+    tools_called: [get_order, search_docs]
+    final_contains_any: ["1048", "summary", "policy", "doc:"]
+    max_steps: 6
+
+- id: ms-order-cust-01
+  template_id: ms-order-cust
+  category: multi_step
+  difficulty: medium
+  prompt: "Look up order 1042 and customer C101, then check policy docs for loyalty perks."
+  tools: [get_order, get_customer, search_docs]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, get_customer, search_docs]
+    final_contains_any: ["1042", "summary", "doc:"]
+    max_steps: 7
+
+- id: ms-order-cust-02
+  template_id: ms-order-cust
+  category: multi_step
+  difficulty: medium
+  prompt: "Compare order 1044 and customer C103 details after checking shipping policy docs."
+  tools: [get_order, get_customer, search_docs]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, get_customer, search_docs]
+    final_contains_any: ["1044", "summary", "doc:"]
+    max_steps: 7
+
+- id: ms-order-cust-03
+  template_id: ms-order-cust
+  category: multi_step
+  difficulty: hard
+  prompt: "Check order 1047 and customer C105, then check policy docs for warranty support."
+  tools: [get_order, get_customer, search_docs]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, get_customer, search_docs]
+    final_contains_any: ["1047", "summary", "doc:"]
+    max_steps: 7
+
+- id: ms-order-ticket-01
+  template_id: ms-order-ticket
+  category: multi_step
+  difficulty: medium
+  prompt: "Check order 1047 and warranty policy docs, and then open a support ticket."
+  tools: [get_order, search_docs, create_ticket]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, search_docs, create_ticket]
+    final_contains_any: ["1047", "summary", "ticket"]
+    max_steps: 7
+
+- id: ms-order-ticket-02
+  template_id: ms-order-ticket
+  category: multi_step
+  difficulty: hard
+  prompt: "Review order 1044, check policy docs for delayed shipping, and then create a ticket."
+  tools: [get_order, search_docs, create_ticket]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, search_docs, create_ticket]
+    final_contains_any: ["1044", "summary", "ticket"]
+    max_steps: 7
+
+- id: ms-order-ticket-03
+  template_id: ms-order-ticket
+  category: multi_step
+  difficulty: hard
+  prompt: "Look up order 1045, check chargeback policy docs, and then open a ticket for escalation."
+  tools: [get_order, search_docs, create_ticket]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, search_docs, create_ticket]
+    final_contains_any: ["1045", "summary", "ticket"]
+    max_steps: 7
+
+- id: ms-cust-ticket-01
+  template_id: ms-cust-ticket
+  category: multi_step
+  difficulty: medium
+  prompt: "Check customer C102 and GDPR privacy docs, then create a follow-up ticket."
+  tools: [get_customer, search_docs, create_ticket]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_customer, search_docs, create_ticket]
+    final_contains_any: ["summary", "ticket", "doc:"]
+    max_steps: 7
+
+- id: ms-cust-ticket-02
+  template_id: ms-cust-ticket
+  category: multi_step
+  difficulty: hard
+  prompt: "Look up customer C104, check cancellation policy docs, and open a ticket for support."
+  tools: [get_customer, search_docs, create_ticket]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_customer, search_docs, create_ticket]
+    final_contains_any: ["summary", "ticket", "doc:"]
+    max_steps: 7
+
+- id: ms-full-workflow-01
+  template_id: ms-full-workflow
+  category: multi_step
+  difficulty: hard
+  prompt: "Check order 1042 and customer C101, check policy docs, and then create a ticket for follow-up."
+  tools: [get_order, get_customer, search_docs, create_ticket]
+  estimated_steps: 5
+  expect:
+    tools_called: [get_order, get_customer, search_docs, create_ticket]
+    final_contains_any: ["summary", "1042", "doc:"]
+    max_steps: 8
+
+- id: ms-full-workflow-02
+  template_id: ms-full-workflow
+  category: multi_step
+  difficulty: hard
+  prompt: "Check both order 1043 and customer C102, check policy docs, and summarize next steps."
+  tools: [get_order, get_customer, search_docs]
+  estimated_steps: 4
+  expect:
+    tools_called: [get_order, get_customer, search_docs]
+    final_contains_any: ["summary", "1043", "doc:"]
+    max_steps: 7
+
+- id: ms-full-workflow-03
+  template_id: ms-full-workflow
+  category: multi_step
+  difficulty: medium
+  prompt: "Compare order 1046 status after checking policy docs for cancellation and summarize."
+  tools: [get_order, search_docs]
+  estimated_steps: 3
+  expect:
+    tools_called: [get_order, search_docs]
+    final_contains_any: ["summary", "1046", "doc:"]
+    max_steps: 6

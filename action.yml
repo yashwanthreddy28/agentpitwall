@@ -1,0 +1,68 @@
+name: "AgentPitwall Regression Gate"
+description: "Run an AgentPitwall evaluation gate against a committed baseline and post a PR summary."
+author: "AgentPitwall Contributors"
+
+inputs:
+  current:
+    description: "Path to current benchmark summary JSON file."
+    required: true
+  baseline:
+    description: "Path to committed baseline summary JSON file."
+    required: true
+  max-drop:
+    description: "Maximum allowed pass-rate drop (0.0 to 1.0)."
+    required: false
+    default: "0.05"
+  max-cost-increase:
+    description: "Maximum allowed shadow-cost increase ratio."
+    required: false
+    default: "0.25"
+  python-version:
+    description: "Python version to use."
+    required: false
+    default: "3.11"
+  comment-pr:
+    description: "Post gate summary as a comment when triggered on a pull request."
+    required: false
+    default: "true"
+
+outputs:
+  report-path:
+    description: "Path to generated Markdown gate summary."
+    value: ${{ steps.run-gate.outputs.report-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install AgentPitwall
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install agentpitwall
+
+    - name: Run regression gate
+      id: run-gate
+      shell: bash
+      run: |
+        echo "report-path=agentpitwall-gate-summary.md" >> "$GITHUB_OUTPUT"
+        agentpitwall gate \
+          --current "${{ inputs.current }}" \
+          --baseline "${{ inputs.baseline }}" \
+          --max-drop "${{ inputs.max-drop }}" \
+          --max-cost-increase "${{ inputs.max-cost-increase }}" \
+          --markdown-out agentpitwall-gate-summary.md
+
+    - name: Comment on pull request
+      if: always() && github.event_name == 'pull_request' && inputs.comment-pr == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if [ -f agentpitwall-gate-summary.md ]; then
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file agentpitwall-gate-summary.md || true
+        fi
