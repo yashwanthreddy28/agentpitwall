@@ -66,6 +66,9 @@ Documentation = "https://github.com/<your-username>/agentpitwall/tree/main/docs"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentpitwall"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"suites/starter" = "agentpitwall/_suites/starter"
+
 [tool.hatch.build.targets.sdist]
 include = [
   "src/",

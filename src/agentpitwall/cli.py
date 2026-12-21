@@ -51,7 +51,16 @@ console = Console()
 
 def _resolve_suite_path(suite: str) -> Path:
     if suite == "starter":
-        return Path("suites/starter")
+        here = Path(__file__).resolve().parent
+        candidates = [
+            Path("suites/starter"),  # local copy in the current directory wins
+            here / "_suites" / "starter",  # installed wheel
+            here.parents[1] / "suites" / "starter",  # source checkout (src layout)
+        ]
+        for candidate in candidates:
+            if candidate.is_dir():
+                return candidate
+        return candidates[0]
     return Path(suite)
 
 
