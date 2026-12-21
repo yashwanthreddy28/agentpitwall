@@ -120,17 +120,19 @@ def load_leaderboard_views() -> tuple[str, pd.DataFrame, pd.DataFrame, Any]:
         bars = ax.bar(x, rates, yerr=[err_low, err_high], capsize=5, color="#4f46e5", alpha=0.88)
         ax.set_xticks(list(x))
         ax.set_xticklabels(overall_df["Model"].tolist())
-        ax.set_ylim(0, 105)
+        ax.set_ylim(0, 112)
         ax.set_ylabel("Pass Rate (%) with Wilson 95% CI")
         title_suffix = " [SIMULATED]" if simulated else " [REAL]"
         ax.set_title(f"Overall Benchmark Pass Rate{title_suffix}")
         ax.grid(axis="y", linestyle="--", alpha=0.4)
-        for bar, r in zip(bars, rates, strict=True):
+        ci_high = overall_df["95% CI High (%)"].to_numpy()
+        for bar, r, hi in zip(bars, rates, ci_high, strict=True):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                min(100, r + 4),
+                hi + 1.5,  # above the top of the error bar, so labels never overlap it
                 f"{r:.1f}%",
                 ha="center",
+                va="bottom",
                 fontsize=9,
             )
     fig.tight_layout()
@@ -226,7 +228,8 @@ METHODOLOGY_MD = """
 ## Methodology & Honesty Policy
 
 1. **Free-tier first & zero fabricated results**
-   All live runs target free endpoints (OpenRouter `:free`, optional Groq / Google AI Studio fallback).
+   All live runs target free-tier endpoints (OpenRouter `:free`, Groq, Google AI Studio, Cohere trial tier).
+   The published real run used Cohere's free tier.
    Any output produced by `SimulatedProvider` carries `simulated=true` and a prominent **SIMULATED** badge.
    Never treat simulated metrics as real LLM benchmark claims.
 
@@ -246,6 +249,12 @@ METHODOLOGY_MD = """
 5. **Security & tracing**
    API keys are read only from environment variables and redacted automatically before writing JSONL traces.
    Tool outputs and retrieved documents are treated strictly as untrusted data.
+
+6. **Known limitations of the published real run**
+   68 tasks, 1 repeat, 3 models from one provider (Cohere free tier). Intervals overlap, so results are
+   indicative. Shadow prices are illustrative. The refusal check wording was widened after a pilot
+   (safety checks unchanged), and the router operating points were inspected on the same data they
+   were evaluated on. See the repository docs for details.
 """
 
 
