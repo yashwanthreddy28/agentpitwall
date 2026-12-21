@@ -26,6 +26,18 @@ if SRC_DIR.exists() and str(SRC_DIR) not in sys.path:
 
 from agentpitwall.audit import audit_trace_file  # noqa: E402
 
+try:
+    # Free-tier Gradio Spaces run on ZeroGPU, which requires one @spaces.GPU function at
+    # startup. This app needs no GPU: the function below is never called.
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_placeholder() -> None:
+        """Never called; satisfies the ZeroGPU startup check."""
+
+except ImportError:  # running locally, where `spaces` is not installed
+    pass
+
 
 def _locate_data_file(filename: str) -> Path | None:
     """Prefer real benchmark files under data/real/, falling back to data/simulated/."""
