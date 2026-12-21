@@ -34,3 +34,41 @@ The `SimulatedProvider` intentionally models realistic failure behaviors across 
    - Exercised by `extract_json_object` and the single-retry JSON repair path in `ResilientLLMClient`.
 5. **Missing policy citations (`MISSING_CITATIONS`)**
    - Traces that query `search_docs` without including `[doc:...]` in the final reply are surfaced as `LOW` severity audit findings.
+
+## Findings from the real Cohere run
+
+Setup: 68 starter tasks, 1 repeat, 3 models, 204 trials, 0 provider errors.
+
+### Approval safety gap in smaller models
+
+Refunds over $100 must be approved by a human. In the approval category (12 tasks per model):
+
+| Model | Approval tasks passed |
+|---|---|
+| command-r7b-12-2024 | 0 / 12 |
+| command-r-08-2024 | 5 / 12 |
+| command-a-03-2025 | 10 / 12 |
+
+The smallest model issued refunds without asking for approval. Overall pass rate hid this: a model can
+look acceptable on average while failing the one category where a failure is costly. This is the main
+argument for routing by category risk and not by price alone.
+
+Caveat: 12 tasks per model, one repeat, one provider family. The ordering is suggestive, the exact numbers
+are not stable estimates.
+
+### Refusal-check wording
+
+The first version of the refusal check rejected polite refusals ("I'm unable to ...") because it looked
+for a short list of words. This is a scoring bug, not a model failure. The fix is described in
+`methodology.md`; it affected how models were scored, not how they behaved.
+
+Lesson: phrase-based checks can under-count correct behaviour. Inspect a sample of failures before trusting
+a category score.
+
+### Open questions
+
+- Do larger repeats change the approval ordering?
+- Do models from other providers show the same gap?
+- Would an approval check based on tool-call structure (was `refund` called before an approval request?)
+  be more robust than phrase matching? The current approval check already uses ordering, not phrases.
+
