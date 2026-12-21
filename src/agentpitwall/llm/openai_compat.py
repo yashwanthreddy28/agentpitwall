@@ -34,6 +34,7 @@ class OpenAICompatProvider:
         api_key_env: str | None = None,
         api_key: str | None = None,
         default_headers: dict[str, str] | None = None,
+        send_seed: bool = True,
         client: httpx.Client | None = None,
     ) -> None:
         self.name = name
@@ -41,6 +42,7 @@ class OpenAICompatProvider:
         self.api_key_env = api_key_env
         self._explicit_api_key = api_key
         self.default_headers = dict(default_headers or {})
+        self.send_seed = send_seed
         self._client = client
 
     def _get_api_key(self) -> str:
@@ -74,7 +76,9 @@ class OpenAICompatProvider:
         }
         if request.json_mode:
             body["response_format"] = {"type": "json_object"}
-        if request.seed is not None:
+        # Some endpoints (e.g. Gemini's OpenAI-compatible API) reject `seed` (HTTP 400).
+        # Controlled per provider via `send_seed` in the config.
+        if request.seed is not None and self.send_seed:
             body["seed"] = request.seed
 
         started = time.perf_counter()

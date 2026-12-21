@@ -8,7 +8,22 @@ suites_dir: suites/starter
 
 # Shadow prices (USD per 1M tokens) used because free-tier endpoints cost $0.
 # Override any model below with your preferred comparable paid-model pricing.
-shadow_prices: {}
+shadow_prices:
+  command-r7b-12-2024:
+    input_per_1m: 0.0375
+    output_per_1m: 0.15
+  command-r-08-2024:
+    input_per_1m: 0.15
+    output_per_1m: 0.60
+  command-a-03-2025:
+    input_per_1m: 2.50
+    output_per_1m: 10.00
+  gemini-3.5-flash-lite:
+    input_per_1m: 0.10
+    output_per_1m: 0.40
+  gemini-3.1-flash-lite:
+    input_per_1m: 0.10
+    output_per_1m: 0.40
 
 providers:
   openrouter:
@@ -20,6 +35,12 @@ providers:
   gemini:
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY
+  mistral:
+    base_url: https://api.mistral.ai/v1
+    api_key_env: MISTRAL_API_KEY
+  cohere:
+    base_url: https://api.cohere.ai/compatibility/v1
+    api_key_env: COHERE_API_KEY
 
 models:
   - name: sim-small
@@ -34,11 +55,38 @@ models:
     provider: simulated
     rpm: 600
     rpd: 100000
-  # Example OpenRouter free models (uncomment after setting OPENROUTER_API_KEY):
-  # - name: meta-llama/llama-3.3-70b-instruct:free
-  #   provider: openrouter
-  #   rpm: 15
-  #   rpd: 50
+  - name: gemini-3.5-flash-lite
+    provider: gemini
+    rpm: 5
+    rpd: 20
+  - name: gemini-3.1-flash-lite
+    provider: gemini
+    rpm: 5
+    rpd: 20
+  - name: ministral-3b-2512
+    provider: mistral
+    rpm: 30
+    rpd: 2000
+  - name: mistral-small-2603
+    provider: mistral
+    rpm: 30
+    rpd: 2000
+  - name: mistral-medium-2604
+    provider: mistral
+    rpm: 30
+    rpd: 2000
+  - name: command-r7b-12-2024
+    provider: cohere
+    rpm: 10
+    rpd: 200
+  - name: command-r-08-2024
+    provider: cohere
+    rpm: 10
+    rpd: 200
+  - name: command-a-03-2025
+    provider: cohere
+    rpm: 10
+    rpd: 200
 
 gate:
   max_pass_rate_drop: 0.05

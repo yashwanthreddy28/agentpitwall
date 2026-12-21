@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -15,6 +16,31 @@ from agentpitwall.storage import ResultsStore
 from agentpitwall.suite.checks import evaluate_task_checks
 from agentpitwall.suite.schema import TaskSpec
 from agentpitwall.tracing import TraceWriter
+
+logger = logging.getLogger(__name__)
+
+_INFRA_ERROR_MARKERS = (
+    "returned server error",
+    "http 429",
+    "rate limit",
+    "request budget",
+    "timed out",
+    "network error",
+    "missing api key",
+    "rejected request",
+)
+
+
+def is_infrastructure_error(error: str | None) -> bool:
+    """True if an agent error came from the provider/network, not from model behaviour.
+
+    Such trials say nothing about the model, so they are not recorded and can be
+    retried by re-running the same `--run-id`.
+    """
+    if not error:
+        return False
+    lowered = error.lower()
+    return any(marker in lowered for marker in _INFRA_ERROR_MARKERS)
 
 
 def run_benchmark(
@@ -86,7 +112,7 @@ def run_benchmark(
             toolbox,
             llm,
             model=model,
-            run_id=active_run_id,
+            run_id=f"{active_run_id}-r{repeat_idx}",
             seed=seed,
             fallback_models=fallbacks,
             use_cache=use_cache,
@@ -94,10 +120,14 @@ def run_benchmark(
         passed, checks = evaluate_task_checks(task, agent_run)
         return (task, model, repeat_idx, seed, passed, agent_run, checks)
 
+    infra_skipped = 0
     try:
         if max_workers <= 1 or len(jobs) <= 1:
             for task, model, repeat_idx, seed in jobs:
                 _, _, _, _, passed, agent_run, checks = _execute_cell(task, model, repeat_idx, seed)
+                if is_infrastructure_error(agent_run.error):
+                    infra_skipped += 1
+                    continue
                 active_store.record_trial(
                     run_id=active_run_id,
                     task=task,
@@ -118,6 +148,9 @@ def run_benchmark(
                 ]
                 for future in as_completed(futures):
                     task, model, repeat_idx, seed, passed, agent_run, checks = future.result()
+                    if is_infrastructure_error(agent_run.error):
+                        infra_skipped += 1
+                        continue
                     active_store.record_trial(
                         run_id=active_run_id,
                         task=task,
@@ -131,6 +164,12 @@ def run_benchmark(
                     if writer is not None:
                         writer.write_many(agent_run.events)
 
+        if infra_skipped:
+            logger.warning(
+                "%d trial(s) hit provider/network errors and were NOT recorded. "
+                "Re-run with the same --run-id to retry them.",
+                infra_skipped,
+            )
         active_store.mark_run_finished(active_run_id)
         trials = active_store.fetch_trials(active_run_id)
         meta = active_store.fetch_run_meta(active_run_id)
@@ -138,6 +177,7 @@ def run_benchmark(
         summary["accounting"] = llm.accounting.as_dict()
         summary["skipped_cached_cells"] = len(completed)
         summary["executed_cells"] = len(jobs)
+        summary["infrastructure_errors_skipped"] = infra_skipped
         return summary
     finally:
         if writer is not None:

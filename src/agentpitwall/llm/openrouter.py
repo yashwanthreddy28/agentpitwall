@@ -54,6 +54,7 @@ def build_gemini_provider(
     return OpenAICompatProvider(
         name="gemini",
         base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        send_seed=False,
         api_key_env="GEMINI_API_KEY",
         api_key=api_key,
         client=client,

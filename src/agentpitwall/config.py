@@ -33,6 +33,7 @@ class ProviderConfig(BaseModel):
     base_url: str
     api_key_env: str
     default_headers: dict[str, str] = Field(default_factory=dict)
+    send_seed: bool = True
 
 
 class GateConfig(BaseModel):
@@ -85,6 +86,7 @@ DEFAULT_PROVIDERS: dict[str, ProviderConfig] = {
         name="gemini",
         base_url="https://generativelanguage.googleapis.com/v1beta/openai",
         api_key_env="GEMINI_API_KEY",
+        send_seed=False,
     ),
 }
 
@@ -133,6 +135,10 @@ def load_config(path: str | Path | None = None) -> PitwallConfig:
     merged_providers = dict(DEFAULT_PROVIDERS)
     if "providers" in raw and isinstance(raw["providers"], dict):
         for name, pdata in raw["providers"].items():
+            pdata = dict(pdata)
+            default = DEFAULT_PROVIDERS.get(name)
+            if default is not None:
+                pdata.setdefault("send_seed", default.send_seed)
             merged_providers[name] = ProviderConfig(name=name, **pdata)
     raw["providers"] = merged_providers
     return PitwallConfig.model_validate(raw)
@@ -163,6 +169,7 @@ providers:
   gemini:
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY
+    send_seed: false
 
 models:
   - name: sim-small

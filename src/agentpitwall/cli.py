@@ -100,6 +100,7 @@ def _build_llm_client(
                 base_url=p_cfg.base_url,
                 api_key_env=p_cfg.api_key_env,
                 default_headers=p_cfg.default_headers,
+                send_seed=p_cfg.send_seed,
             )
 
     client = ResilientLLMClient(
@@ -394,7 +395,7 @@ def audit(
         write_audit_report(report, output, fmt=fmt)
         console.print(f"[green]Audit report written to:[/green] {output}")
     else:
-        console.print(report.to_markdown() if fmt != "html" else report.to_html())
+        console.print(report.to_markdown() if fmt != "html" else report.to_html(), markup=False)
 
 
 @app.command()
@@ -423,7 +424,7 @@ def report(
         write_report(summary, output, fmt=fmt)
         console.print(f"[green]Report written to:[/green] {output}")
     else:
-        console.print(render_benchmark_markdown(summary))
+        console.print(render_benchmark_markdown(summary), markup=False)
 
 
 @app.command()
@@ -455,7 +456,7 @@ def gate(
     if markdown_out:
         markdown_out.parent.mkdir(parents=True, exist_ok=True)
         markdown_out.write_text(md, encoding="utf-8")
-    console.print(md)
+    console.print(md, markup=False)
     if not result.passed:
         raise typer.Exit(code=1)
 

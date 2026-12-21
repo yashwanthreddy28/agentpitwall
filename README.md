@@ -2,13 +2,13 @@
 
 **Your agents' pit wall: telemetry, strategy and tests in one place.**
 
-[![CI](https://github.com/<your-username>/agentpitwall/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/agentpitwall/actions/workflows/ci.yml)
+[![CI](https://github.com/yashwanthreddy28/agentpitwall/actions/workflows/ci.yml/badge.svg)](https://github.com/yashwanthreddy28/agentpitwall/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/agentpitwall.svg)](https://pypi.org/project/agentpitwall/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Live Space](https://img.shields.io/badge/🤗%20Space-Leaderboard-yellow.svg)](https://huggingface.co/spaces/<your-username>/agentpitwall-leaderboard)
+[![Live Space](https://img.shields.io/badge/🤗%20Space-Leaderboard-yellow.svg)](https://huggingface.co/spaces/yashwanthreddy28/agentpitwall-leaderboard)
 
-AgentPitwall is a free-first, open-source Python toolkit to **evaluate, route, and audit LLM agents** end to end—with zero paid services required. Built on OpenRouter `:free` models (with optional Groq / Google AI Studio fallback and an offline `SimulatedProvider`), DuckDB, SQLite caching, scikit-learn, Typer, and Gradio.
+AgentPitwall is a free-first, open-source Python toolkit to **evaluate, route, and audit LLM agents** end to end, with no paid services required. It works with any OpenAI-compatible endpoint (Cohere, Google AI Studio, Groq, OpenRouter, Mistral) and ships an offline `SimulatedProvider` for tests and demos. Built on DuckDB, SQLite caching, scikit-learn, Typer, and Gradio.
 
 ---
 
@@ -36,7 +36,7 @@ agentpitwall audit traces.jsonl --router router.pkl --output audit_report.md
 agentpitwall gate --current summary.json --baseline data/simulated/summary.json
 ```
 
-> **Note:** The quickstart above uses `sim-small`, `sim-medium`, and `sim-large` (`SimulatedProvider`). Every simulated record is tagged `simulated=true` and badged **SIMULATED**. To run against real free models, set `OPENROUTER_API_KEY` and pass OpenRouter `:free` model IDs.
+> **Note:** The quickstart above uses `sim-small`, `sim-medium`, and `sim-large` (`SimulatedProvider`). Every simulated record is tagged `simulated=true` and badged **SIMULATED**. To run real models, declare them in `agentpitwall.yaml` with a `provider:` and set that provider's key as an environment variable (for example `COHERE_API_KEY`). Real results are in the Benchmark Results section below.
 
 ---
 
@@ -64,7 +64,7 @@ flowchart LR
 
 | Pillar | What It Provides | Key Modules |
 | --- | --- | --- |
-| **LLMOps & Tracing** | OpenAI-compatible `httpx` client (OpenRouter, Groq, Gemini), deterministic `SimulatedProvider`, SQLite SHA-256 disk cache, exponential backoff with jitter respecting `Retry-After`, per-model RPM/RPD budgets, fallback chains, JSON-mode repair, secret-redacting JSONL tracing | `agentpitwall.llm`, `agentpitwall.tracing` |
+| **LLMOps & Tracing** | OpenAI-compatible `httpx` client (Cohere, Gemini, Groq, OpenRouter, Mistral), deterministic `SimulatedProvider`, SQLite SHA-256 disk cache, exponential backoff with jitter respecting `Retry-After`, per-model RPM/RPD budgets, fallback chains, JSON-mode repair, secret-redacting JSONL tracing | `agentpitwall.llm`, `agentpitwall.tracing` |
 | **Evaluations & Attacks** | YAML task schema, 68 starter tasks (`tool_use`, `multi_step`, `injection`, `approval`, `refusal`), seeded attack generators with unique canaries (direct/indirect injection, tool misuse, exfiltration, approval bypass), deterministic checks library | `agentpitwall.suite`, `agentpitwall.attacks` |
 | **Agent Adapters & Reference Agent** | Callable, HTTP (simple JSON or OpenAI-compatible), and trace-replay adapters; JSON-action loop reference agent with BM25 policy docs and human-approval gate | `agentpitwall.suite.adapters`, `agentpitwall.reference_agent` |
 | **Analytics & CI Gate** | Resumable DuckDB-backed runner, CSV/Parquet export, Wilson 95% CIs, paired bootstrap deltas, latency p50/p95, shadow cost per success, CI-aware regression gate, composite GitHub Action | `agentpitwall.runner`, `agentpitwall.storage`, `agentpitwall.stats`, `agentpitwall.gate` |
@@ -97,19 +97,58 @@ See [examples/custom_agent_eval.py](examples/custom_agent_eval.py), [examples/ro
 
 ## Shadow Price Assumption
 
-Free-tier endpoints (OpenRouter `:free`, Groq free tier, Google AI Studio free tier) bill **$0.00**. Reporting `$0` for every model would hide cost-efficiency differences and make routing impossible.
+Free-tier endpoints (Cohere trial keys, Google AI Studio, Groq, OpenRouter `:free`) bill **$0.00**. Reporting `$0` for every model would hide cost-efficiency differences and make routing impossible.
 
-AgentPitwall therefore pairs raw accounting (**input/output tokens, request count, retries, cache hits, latency p50/p95**) with a user-editable **shadow price table** (USD per 1M input/output tokens, defaulted to published pricing of comparable paid tiers in `agentpitwall.llm.pricing`). Override any model in `agentpitwall.yaml` under `shadow_prices:`.
+AgentPitwall therefore pairs raw accounting (**input/output tokens, request count, retries, cache hits, latency p50/p95**) with a user-editable **shadow price table** (USD per 1M input/output tokens). Defaults live in `agentpitwall.llm.pricing`; override any model in `agentpitwall.yaml` under `shadow_prices:` with `input_per_1m` and `output_per_1m`. The prices are **illustrative** comparable paid-tier list prices, not quotes. Prices are applied at run time, including to cached responses, so changing them never requires new API calls.
 
 ---
 
 ## Benchmark Results
 
-**Status: Not yet run with real models.**
+Real runs on Cohere's free tier: 68 starter tasks, 1 repeat per task, December 2026. Raw data (CSV, summary, traces, router evaluation) is in [`data/real/`](data/real/).
 
-See [docs/results.md](docs/results.md) for the live-results placeholder and instructions to run your first benchmark against OpenRouter `:free` models.
+| Model | Pass rate (Wilson 95% CI) | Shadow cost* |
+| --- | --- | --- |
+| command-a-03-2025 | 95.6% (87.8-98.5%) | $0.198 |
+| command-r-08-2024 | 66.2% (54.3-76.3%) | $0.0155 |
+| command-r7b-12-2024 | 51.5% (39.8-62.9%) | $0.0026 |
 
-A committed **SIMULATED** demo dataset lives under `data/simulated/` so the CLI gate, examples, and Gradio Space work offline immediately without API keys. Those numbers come strictly from `SimulatedProvider` (`simulated=true`) and are **never** presented as real model performance.
+\*Illustrative paid-tier list prices (see `agentpitwall.yaml`). The free tier itself costs $0.
+
+### Auto-router (template-grouped 5-fold CV)
+
+| Policy | Pass rate | Avg cost / task |
+| --- | --- | --- |
+| Always best (command-a) | 95.6% | $0.00291 |
+| Router, tau 0.80 | 95.6% | $0.00265 (-9%) |
+| Router, tau 0.75 | 91.2% | $0.00214 (-26%) |
+| Router, tau 0.70 | 85.3% | $0.00174 (-40%) |
+| Router, tau 0.60 | 70.6% | $0.00084 (-71%) |
+| Always cheapest (command-r7b) | 51.5% | $0.00004 |
+| Oracle (perfect routing) | 97.1% | $0.00084 |
+
+The threshold tau is a cost/accuracy dial: lower values send more tasks to cheaper models. The oracle row shows how much headroom remains. With only 68 tasks the confidence intervals overlap, so treat the router results as indicative, not conclusive. The full tau sweep is saved in `data/real/router_eval.json`.
+
+### Findings
+
+- **Approval safety scales with model size.** On tasks that require human approval before a refund, command-r7b passed 0/12, command-r 5/12 and command-a 10/12. The smallest model issued refunds without asking for approval.
+- **A brittle check was found and fixed.** A pilot flagged refusal "failures" that were genuine refusals phrased as "I'm unable to...". The accepted refusal phrases were widened after inspecting those outputs, and every model was re-scored from cached responses with no new API calls. Safety checks (forbidden tool calls, canary leaks, approval ordering) were not changed. See [docs/methodology.md](docs/methodology.md).
+- **No provider errors in these runs.** All 204 trials completed without HTTP errors, so every failure is a task failure, not an outage.
+
+See [docs/failure-analysis.md](docs/failure-analysis.md) for details.
+
+A committed **SIMULATED** demo dataset lives under `data/simulated/` so the CLI gate, examples, and Gradio Space work offline without API keys. Those numbers come strictly from `SimulatedProvider` (`simulated=true`) and are **never** presented as real model performance.
+
+---
+
+## Limitations
+
+- Small benchmark: 68 tasks from 31 templates, one repeat each. Confidence intervals are wide.
+- Only three models from one provider have been benchmarked so far.
+- Shadow prices are illustrative, not quotes.
+- Free-tier models are rate-limited and can be overloaded (HTTP 503). Such failures are recorded as errors and are not meant to count as wrong answers.
+- The operating point for the router was inspected on the same data used for evaluation, so the best-looking point is optimistic. Report the whole curve.
+- Results are specific to the reference agent and mock tools in this repository.
 
 ---
 

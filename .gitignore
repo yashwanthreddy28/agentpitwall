@@ -39,3 +39,7 @@ out/
 Thumbs.db
 .vscode/
 .idea/
+
+scratch/
+*.pkl
+pilot-summary.json

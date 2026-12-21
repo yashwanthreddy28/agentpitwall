@@ -264,9 +264,9 @@ class ResilientLLMClient:
         if use_cache and self.cache is not None:
             cached = self.cache.get(cache_key)
             if cached is not None:
-                if cached.shadow_cost == 0.0:
-                    cost = self.pricing.estimate_cost(cached.model, cached.usage)
-                    cached = cached.model_copy(update={"shadow_cost": cost})
+                # Always recompute: prices are config, not cached data.
+                cost = self.pricing.estimate_cost(request.model, cached.usage)
+                cached = cached.model_copy(update={"shadow_cost": cost})
                 return cached
 
         retries = 0
@@ -274,7 +274,7 @@ class ResilientLLMClient:
             try:
                 self.rate_limiter.acquire(request.model)
                 response = provider.complete(request)
-                cost = self.pricing.estimate_cost(response.model, response.usage)
+                cost = self.pricing.estimate_cost(request.model, response.usage)
                 enriched = response.model_copy(
                     update={
                         "shadow_cost": cost,
